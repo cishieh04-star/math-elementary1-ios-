@@ -2213,10 +2213,24 @@ const sumStep=(title,A)=>({f:S=>{S.stage(sumBox(A));S.sp([{t:title}].concat(sumS
 const stg=()=>(e=>()=>e)(lstg());
 const LES_SET={},LES_NAME={},LSTEP={},STEPNAME={};
 Object.assign(KEYS,{one:'點一個，數一個；數過的不要再數',last:'最後數到的數，就是一共有幾個',ten:'10個放滿一個框，就是1個十',tens:'幾個十和幾個一，合起來就是這個數',more:'多1，往右跳一格；少1，往左跳一格',ord:'排第幾個，要把自己也數進去',cmp:'一個對一個連起來，多出來的比較多',nl:'數線上，右邊的數比較大'});
+/* ===== 2026-12：定位板直式（共用） ===== */
+function pvG(rows,o){o=o||{};const heads=o.heads||['千位','百位','十位','個位'],N=heads.length,hi=[].concat(o.hi==null?[]:o.hi),cw=o.cw||74,hh=40,rh=44,dot=o.dot,x0=Math.max(70,...rows.map(r=>r.lab?String(r.lab).length*16+(r.op?52:18):0));let y=hh;
+  const H=hh+rows.reduce((a,r)=>a+(r.line?10:rh),0)+8,W=x0+cw*N+10;
+  let s=`<rect x="${x0}" y="2" width="${cw*N}" height="${H-6}" rx="10" fill="#fff" stroke="#adb5bd" stroke-width="2"/>`;
+  hi.forEach(c=>s+=`<rect x="${x0+c*cw+2}" y="4" width="${cw-4}" height="${H-10}" rx="8" fill="#fff3b0"/>`);
+  heads.forEach((t,i)=>{s+=`<text x="${x0+i*cw+cw/2}" y="26" font-size="${t.length>2?16:19}" font-weight="900" text-anchor="middle" fill="#495057">${t}</text>`;if(i)s+=`<line x1="${x0+i*cw}" y1="4" x2="${x0+i*cw}" y2="${H-6}" stroke="#dee2e6" stroke-width="2"/>`});
+  s+=`<line x1="${x0}" y1="${hh}" x2="${x0+cw*N}" y2="${hh}" stroke="#adb5bd" stroke-width="2"/>`;
+  rows.forEach(r=>{if(r.line){s+=`<line x1="${x0-40}" y1="${y+5}" x2="${x0+cw*N-6}" y2="${y+5}" stroke="#343a40" stroke-width="3"/>`;y+=10;return}
+    const cy=y+rh/2;if(r.lab)s+=`<text x="${x0-(r.op?40:8)}" y="${cy}" font-size="15" font-weight="900" text-anchor="end" dominant-baseline="central" fill="#868e96">${r.lab}</text>`;
+    if(r.op)s+=`<text x="${x0-18}" y="${cy}" font-size="26" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="#343a40">${r.op}</text>`;
+    r.cells.forEach((c,i)=>{if(c==='')return;s+=`<text x="${x0+i*cw+cw/2}" y="${cy}" font-size="${String(c).length>2?22:30}" font-weight="900" text-anchor="middle" dominant-baseline="central" fill="${r.red&&r.red.includes(i)?'#e03131':(r.bold?'#1864ab':'#212529')}">${c}</text>`});
+    if(dot!=null&&r.cells.some(c=>c!==''))s+=`<circle cx="${x0+dot*cw}" cy="${cy+12}" r="4" fill="#212529"/>`;
+    y+=rh});
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%">${s}</svg>`}
 Object.assign(LSTEP,{
 a1:{q:true,f:S=>{
   S.stage(obSVG({n:13,em:'🍩',frames:false}));
-  lsRun(S,['數東西，有兩個好方法。美國小朋友也是這樣學的。',
+  lsRun(S,['數東西，有兩個好方法。',
     {t:'第一，點一個，數一個。手指點到一個，嘴巴才說一個數。',gap:13*260+400,on:r=>obCount(r,0,13,260)},
     {t:'第二，最後數到的數，就是一共有幾個。最後數到13，所以一共有13個甜甜圈。',on:(r,eq)=>eq('最後數到 <b>13</b> → 一共 13 個')},
     K0('one'),K0('last')],()=>{
@@ -2227,11 +2241,13 @@ a1:{q:true,f:S=>{
 b1:{f:S=>{
   S.stage(obSVG({n:23,em:'🍎'}));
   lsRun(S,['東西很多，亂亂的，很容易數錯。','我們用十格框：一個框剛好放10個。'].concat(countLines(23,'個').slice(0,-1),[
-    {t:'2個裝滿的框，是2個十；外面3個，是3個一。2個十和3個一，就是23。',on:(r,eq)=>eq('2個十 ＋ 3個一 ＝ <b>23</b>')},K0('ten'),K0('tens')]),()=>S.ready());
+    {t:'2個裝滿的框，是2個十；外面3個，是3個一。2個十和3個一，就是23。',on:(r,eq)=>eq('2個十 ＋ 3個一 ＝ <b>23</b>')},
+    {t:'寫在定位板上：2個十，十位寫2；3個一，個位寫3。',gap:1500,on:(r,eq)=>{S.stage(pvG([{lab:'2個十',cells:['2','0']},{lab:'3個一',op:'＋',cells:['','3']},{line:1},{lab:'合起來',cells:['2','3'],bold:1}],{heads:['十位','個位'],cw:90,hi:[0,1]}));eq('十位2，個位3 → <b>23</b>')}},K0('ten'),K0('tens')]),()=>S.ready());
 }},
 b2:{q:true,f:S=>{
   S.stage(tfSVG(26,{lab:true,hide:true}));
-  lsRun(S,[{t:'看這些點點，一個一個放進十格框。',gap:26*90+400,on:r=>tfShow(r,90)},{t:'10、20，再數21、22、23、24、25、26。',on:r=>tfLab(r)},{t:'2個十和6個一，就是26。',on:(r,eq)=>eq('2個十 ＋ 6個一 ＝ <b>26</b>')}],()=>{
+  lsRun(S,[{t:'看這些點點，一個一個放進十格框。',gap:26*90+400,on:r=>tfShow(r,90)},{t:'10、20，再數21、22、23、24、25、26。',on:r=>tfLab(r)},{t:'2個十和6個一，就是26。',on:(r,eq)=>eq('2個十 ＋ 6個一 ＝ <b>26</b>')},
+    {t:'寫在定位板上：十位寫2，個位寫6。',gap:1500,on:(r,eq)=>{S.stage(pvG([{lab:'2個十',cells:['2','0']},{lab:'6個一',op:'＋',cells:['','6']},{line:1},{lab:'合起來',cells:['2','6'],bold:1}],{heads:['十位','個位'],cw:90,hi:[0,1]}));eq('十位2，個位6 → <b>26</b>')}}],()=>{
     S.say('1個十和8個一是多少？');
     const Q=S.q({say:'1個十和8個一，是多少？',opts:['18','81','9'],hint:'1個十是10，再往下數8個。',good(){S.sp([{t:'對！10再數8個，是18。'}],()=>S.ready())}});
     S.wait(()=>Q.read(),300)});
@@ -2970,6 +2986,23 @@ if(GEN==='C'&&typeof txtHtml==='function'&&typeof fracHTML==='function'){
 })();
 </script>
 
+<style id="probTop">
+/* 題目框不蓋住圖：題目在上，圖在下 */
+.les .les-stage:has(>.lprob){flex-direction:column;justify-content:flex-start;align-items:stretch;padding:2% 3%;gap:2%}
+.les .les-stage>.lprob{position:relative!important;top:auto!important;left:auto!important;right:auto!important;flex:none;font-size:calc(var(--u)*.95)}
+.les .les-stage:has(>.lprob)>svg,.les .les-stage:has(>.lprob)>.stk2,.les .les-stage:has(>.lprob)>div:not(.lprob){position:relative!important;top:auto!important;left:auto!important;width:100%!important;height:auto!important;flex:1 1 0!important;min-height:0!important;transform:none!important}
+.les .les-stage:has(>.lprob)>.swap svg{max-height:100%}
+</style>
+<style id="lesWide">
+/* 2026-12：電腦寬螢幕時，算式移到右邊，讓左邊的圖有空間放大 */
+@media (min-aspect-ratio:13/10){
+ .les>.les-stage{grid-row:2/5!important}
+ .les>.les-eq{grid-column:2!important;grid-row:3!important;align-self:center;max-height:calc(var(--u)*10)!important}
+}
+@media (max-aspect-ratio:13/10){.les-eq.eqlog{max-height:calc(var(--u)*4.6)!important}}
+/* 算式記錄：最上面被捲掉一半的那行淡出，不會只露出半個數字 */
+.les-eq.eqlog{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 1.4em);mask-image:linear-gradient(to bottom,transparent 0,#000 1.4em)}
+</style>
 <!-- ===== 2026-12 名師教室：Google 錄好的語音（audio-math）＋首頁名師教室大按鈕 ===== -->
 <style id="gvMathCss">
 #home .mstBig{display:flex;justify-content:center;margin:calc(var(--u,10px)*.35) auto calc(var(--u,10px)*.15);width:100%;flex:0 0 auto}
